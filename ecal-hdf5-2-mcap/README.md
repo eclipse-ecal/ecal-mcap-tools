@@ -34,4 +34,7 @@ optional arguments:
   -h, --help            show this help message and exit
   -o OUTPUT, --output OUTPUT
                         Path to converted measurement
+  -f FILTER, --filter FILTER
+                        Keep only channels which match the given regular expression. 
+                        By default, all channels are converted.             
 ```

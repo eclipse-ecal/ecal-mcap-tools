@@ -16,6 +16,7 @@ from mcap.writer import Writer, CompressionType
 
 from argparse import ArgumentParser
 import sys
+import re
 
 def main(args):
   # Create a measurement (pass either a .hdf5 file or a measurement folder)
@@ -25,12 +26,21 @@ def main(args):
  
   # Retrieve the channels in the measurement by calling measurement.channel_names
   writer.start(profile="x-custom", library="ecal-hdf5-2-mcap")
+ 
+  print(args.filter)
+  regex = re.compile(args.filter)
 
   # You can iterate over all channels in a measurement
   for channel in measurement.channel_names:
+    match = regex.match(channel)
+    if not match:
+      print("Skipping channel {}, as it does not match regular expression {}".format(channel, args.filter))
+      continue
+          
     binary_channel = measurement[channel]
 
     if (binary_channel.type_encoding != "proto"):
+      print("Skipping channel {}, as it doesn't have protobuf encoding".format(channel))
       continue
 
     print("Converting channel {}.".format(channel))
@@ -54,8 +64,9 @@ def main(args):
         data=entry.msg,
         publish_time=entry.snd_timestamp*1000,
       )
-
+      
   writer.finish()
+  print("Conversion done")
 
 # Valid eCAL measurements are either a folder path or a path to a .hdf5 file.
 def ecal_hdf5_meas(astring):
@@ -71,6 +82,7 @@ def parse_arguments():
   parser = ArgumentParser(description="Conversion Script eCAL HDF5 to MCap")
   parser.add_argument("input", type=ecal_hdf5_meas, help="Path to eCAL measurement as folder or file")
   parser.add_argument("-o", "--output", type=str, help="Path to converted measurement", required=False)
+  parser.add_argument("-f", "--filter", type=str, help="Keep only channels which match the given regular expression. By default, all channels are converted.", required=False, default=".*")
   
   args = parser.parse_args()    
   
