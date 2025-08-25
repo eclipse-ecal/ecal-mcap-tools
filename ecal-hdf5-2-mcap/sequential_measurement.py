@@ -16,7 +16,10 @@ def split_combined_topic_type(combined_topic_type: str) -> typing.Tuple[str, str
 class DataTypeInfo():
     def __init__(self, name: str = "", encoding: str = "", descriptor: bytes = b"") -> None:
         self.name = name
-        self.encoding = encoding
+        if encoding == "proto":
+          self.encoding = "protobuf"
+        else:
+          self.encoding = encoding
         self.descriptor = descriptor
 
     descriptor: bytes
