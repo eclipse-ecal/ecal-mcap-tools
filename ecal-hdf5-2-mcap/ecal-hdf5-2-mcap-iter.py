@@ -14,11 +14,11 @@ def main(args):
   measurement = SequentialMeasurementReader(args.input)
 
   stream = open(args.output, "wb")
-  writer = Writer(stream)
+  writer = Writer(stream, compression=CompressionType.NONE)
  
   # Retrieve the channels in the measurement by calling measurement.channel_names
   writer.start(profile="x-custom", library="ecal-hdf5-2-mcap")
- 
+
   print(args.filter)
   regex = re.compile(args.filter)
 
